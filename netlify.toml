@@ -1540,6 +1540,7 @@
 # Internal files that get uploaded because the site deploys from the repo root
 # (netlify deploy --prod --dir .). Found publicly readable 2026-11-10; force a 404.
 # nako/ = Paul's separate NAKO firm's LinkedIn working files (added 2026-11-23), not site content.
+# Moved to website-working-files/nako on 2026-12-01; rule kept as a safety net.
 [[redirects]]
   from = "/nako/*"
   to = "/404.html"
@@ -1789,4 +1790,14 @@
 [[redirects]]
   from = "/blog/tag/*"
   to = "/blog/"
+  status = 301
+
+# GA4 "Not Found" check (Nov 23–29 2026): old legal-page paths, same as /terms.
+[[redirects]]
+  from = "/terms-of-use/"
+  to = "/privacy/"
+  status = 301
+[[redirects]]
+  from = "/legal/"
+  to = "/privacy/"
   status = 301
