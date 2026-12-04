@@ -920,16 +920,6 @@
 # (2026-08-13) and replaced by 1392 Swan Peter Drive, same Harvest community —
 # same "sold/replaced listing" pattern as the Dahlia Street redirect above.
 [[redirects]]
-  from = "/listings/927-william-way-berthoud.html"
-  to = "/listings/1392-swan-peter-drive-berthoud"
-  status = 301
-
-[[redirects]]
-  from = "/listings/927-william-way-berthoud"
-  to = "/listings/1392-swan-peter-drive-berthoud"
-  status = 301
-
-[[redirects]]
   from = "/listings/953-william-way-berthoud.html"
   to = "/listings/1392-swan-peter-drive-berthoud"
   status = 301

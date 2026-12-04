@@ -505,6 +505,34 @@
     ]
   },
   {
+    "slug": "927-william-way-berthoud",
+    "mlsId": "6655502",
+    "propertyType": "Single Family Home",
+    "address": "927 William Way",
+    "city": "Berthoud",
+    "community": "Harvest",
+    "price": 1275000,
+    "status": "Move-in Ready",
+    "beds": "6",
+    "baths": "5",
+    "sqft": "4,091",
+    "garages": "4",
+    "yearBuilt": "2026",
+    "description": "This beautifully designed 6-bedroom, 4.5-bathroom home by redT Homes offers a light-filled, open layout with plenty of room for everyday living and entertaining. The designer kitchen features a custom hood and a butler's pantry, while a dedicated study provides a quiet place to work. Quartz countertops, matte black hardware, designer lighting, and rich hardwood flooring complement the home throughout. The spacious primary suite features a spa-inspired bath with a freestanding tub, walk-in shower, and double vanity, along with a generous walk-in closet. Downstairs, the finished basement adds a large recreation room, a wet bar with a dishwasher and mini fridge, two additional bedrooms, and a full bathroom. Relax on the covered back patio overlooking a planned stormwater detention area designed to feel like open space, offering added separation from neighboring homes. A spacious 4-car garage provides room for vehicles, gear, and storage. Enjoy easy access to the Unified Trail and Berthoud Recreation Center, with TPC Colorado and downtown Berthoud just minutes away.",
+    "hubspotFormId": "3dc755be-587f-4101-b717-2ac6017f702d",
+    "heroImage": "/assets/images/927-william-way-berthoud-hero.jpg",
+    "galleryImages": [
+      "/assets/images/927-william-way-berthoud-2.jpg",
+      "/assets/images/927-william-way-berthoud-3.jpg",
+      "/assets/images/927-william-way-berthoud-4.jpg",
+      "/assets/images/927-william-way-berthoud-5.jpg",
+      "/assets/images/927-william-way-berthoud-6.jpg",
+      "/assets/images/927-william-way-berthoud-7.jpg",
+      "/assets/images/927-william-way-berthoud-8.jpg",
+      "/assets/images/927-william-way-berthoud-9.jpg"
+    ]
+  },
+  {
     "slug": "921-mt-massive-drive-unit-16-bldg-2-leadville",
     "mlsId": "7515586",
     "propertyType": "Townhome",
