@@ -272,6 +272,49 @@
   from = "/listings/921-mt-massive-drive-unit-24-bldg-1-leadville"
   to = "/"
   status = 301
+# Dropped off the active MLS list (2026-12-07) and removed from data/listings.json.
+# Sibling units get old links where one is still listed; the rest go home.
+[[redirects]]
+  from = "/listings/5516-clay-court-denver"
+  to = "/listings/5542-clay-court-denver"
+  status = 301
+[[redirects]]
+  from = "/listings/5516-clay-court-denver.html"
+  to = "/listings/5542-clay-court-denver"
+  status = 301
+[[redirects]]
+  from = "/listings/1392-swan-peter-drive-berthoud"
+  to = "/listings/927-william-way-berthoud"
+  status = 301
+[[redirects]]
+  from = "/listings/1392-swan-peter-drive-berthoud.html"
+  to = "/listings/927-william-way-berthoud"
+  status = 301
+[[redirects]]
+  from = "/listings/5282-columbine-lane-denver"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/listings/5282-columbine-lane-denver.html"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/listings/4925-wyandot-street-denver"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/listings/4925-wyandot-street-denver.html"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/listings/4601-w-10th-avenue-denver"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/listings/4601-w-10th-avenue-denver.html"
+  to = "/"
+  status = 301
+
 [[redirects]]
   from = "/coming-soon-2025/*"
   to = "/"
@@ -503,7 +546,7 @@
 
 [[redirects]]
   from = "/berkley-liteduo/"
-  to = "/?community=Berkeley%20Duplexes#listings"
+  to = "/"
   status = 301
 
 [[redirects]]
@@ -713,7 +756,7 @@
 
 [[redirects]]
   from = "/columbine-duplex/"
-  to = "/listings/5282-columbine-lane-denver"
+  to = "/"
   status = 301
 
 [[redirects]]
@@ -921,12 +964,12 @@
 # same "sold/replaced listing" pattern as the Dahlia Street redirect above.
 [[redirects]]
   from = "/listings/953-william-way-berthoud.html"
-  to = "/listings/1392-swan-peter-drive-berthoud"
+  to = "/listings/927-william-way-berthoud"
   status = 301
 
 [[redirects]]
   from = "/listings/953-william-way-berthoud"
-  to = "/listings/1392-swan-peter-drive-berthoud"
+  to = "/listings/927-william-way-berthoud"
   status = 301
 
 # --- Additional redirects found via a real GA4 "Page path" export (2026-08-04
@@ -1486,11 +1529,11 @@
 # Send old links to its sibling unit, same pattern as the Dahlia/Berthoud redirects.
 [[redirects]]
   from = "/listings/5512-clay-court-denver"
-  to = "/listings/5516-clay-court-denver"
+  to = "/listings/5542-clay-court-denver"
   status = 301
 [[redirects]]
   from = "/listings/5512-clay-court-denver.html"
-  to = "/listings/5516-clay-court-denver"
+  to = "/listings/5542-clay-court-denver"
   status = 301
 
 # Old-site URLs still getting real visits that hit the 404 page
