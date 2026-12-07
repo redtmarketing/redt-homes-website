@@ -253,24 +253,24 @@
   to = "/"
   status = 301
 
-# Mount Massive (921 Mt Massive Dr, Leadville) — units 23 and 24 dropped off
-# the active MLS list (2026-09-28) and were removed from data/listings.json.
-# Unit 16 is still active and stays on the site.
+# Mount Massive (921 Mt Massive Dr, Leadville): unit 23 (MLS 7096012) is the
+# active listing again as of 2026-12-07 and replaced unit 16 (MLS 7515586).
+# Old unit 16 and unit 24 links go to unit 23.
 [[redirects]]
-  from = "/listings/921-mt-massive-drive-unit-23-bldg-1-leadville.html"
-  to = "/"
+  from = "/listings/921-mt-massive-drive-unit-16-bldg-2-leadville"
+  to = "/listings/921-mt-massive-drive-unit-23-bldg-1-leadville"
   status = 301
 [[redirects]]
-  from = "/listings/921-mt-massive-drive-unit-23-bldg-1-leadville"
-  to = "/"
-  status = 301
-[[redirects]]
-  from = "/listings/921-mt-massive-drive-unit-24-bldg-1-leadville.html"
-  to = "/"
+  from = "/listings/921-mt-massive-drive-unit-16-bldg-2-leadville.html"
+  to = "/listings/921-mt-massive-drive-unit-23-bldg-1-leadville"
   status = 301
 [[redirects]]
   from = "/listings/921-mt-massive-drive-unit-24-bldg-1-leadville"
-  to = "/"
+  to = "/listings/921-mt-massive-drive-unit-23-bldg-1-leadville"
+  status = 301
+[[redirects]]
+  from = "/listings/921-mt-massive-drive-unit-24-bldg-1-leadville.html"
+  to = "/listings/921-mt-massive-drive-unit-23-bldg-1-leadville"
   status = 301
 # Dropped off the active MLS list (2026-12-07) and removed from data/listings.json.
 # Sibling units get old links where one is still listed; the rest go home.
