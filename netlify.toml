@@ -1217,6 +1217,12 @@
   to = "/sitemap.xml"
   status = 301
 
+# The old WordPress SEO plugin's sitemap index; Google still crawls it.
+[[redirects]]
+  from = "/sitemap_index.xml"
+  to = "/sitemap.xml"
+  status = 301
+
 # Not real pages — a leftover WordPress plugin REST endpoint and a Cloudflare
 # email-obfuscation script path. Neither has content to redirect to; sending
 # to the homepage just clears them from GSC's crawl queue instead of leaving
