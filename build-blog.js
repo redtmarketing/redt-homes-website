@@ -37,8 +37,54 @@ function readJSON(p) {
 // "/about/index.html"). Those now 301 to the clean URL (see
 // build-html-redirects.js), so write the clean form to skip the redirect hop.
 function cleanInternalLinks(html) {
-  return html.replace(/href="((?:https:\/\/www\.redthomes\.com)?\/[^"#?]*?)(index\.html|\.html)([#?][^"]*)?"/g,
+  return rewriteOldSiteLinks(html).replace(/href="((?:https:\/\/www\.redthomes\.com)?\/[^"#?]*?)(index\.html|\.html)([#?][^"]*)?"/g,
     (m, base, ext, tail = "") => `href="${base}${tail}"`);
+}
+
+// Posts imported from the old WordPress site still link to its URLs
+// ("https://redthomes.com/for-sale/", "https://redthomes.com/blog/x/").
+// Each one went non-www → www → the netlify.toml rule: two 301 hops per
+// link, which Search Console reports as "Page with redirect" (Nov 2026).
+// Write the final destination instead. Targets match the live redirects,
+// except contact / listings / blog-index pages, which now go to the
+// matching section rather than the top of the homepage.
+const OLD_SITE_PATHS = {
+  "/contact": "/#contact",
+  "/contact-us": "/#contact",
+  "/for-sale": "/#listings",
+  "/properties": "/#listings",
+  "/our-blogs": "/blog/",
+  "/developers": "/developers/",
+  "/sloans-view-townhomes": "/townhomes/",
+  "/lafayette-litetowns": "/?community=Lafayette%20Townhomes#listings",
+  "/mississippi": "/listings/1121-s-dahlia-street-denver",
+  "/stpaul": "/listings/2442-s-saint-paul-street-denver",
+  "/blog/%f0%9f%94%a5-the-5-hottest-neighborhoods-in-denver-right-now": "/blog/the-5-hottest-neighborhoods-in-denver-right-now",
+  // Old pages with no equivalent here; the live redirects send these home.
+  "/29th-perry": "/", "/architecture-denver": "/", "/building-a-greener-colorado": "/",
+  "/certifications": "/", "/coming-soon-2025": "/", "/development": "/",
+  "/fenton-litehomes-litetowns": "/", "/kalamath": "/", "/lender-partners": "/",
+  "/litehomes": "/", "/new-homes": "/", "/new-homes/buy-denver": "/",
+  "/new-homes/resources": "/", "/w10th": "/", "/xenon": "/",
+};
+const POST_SLUGS = new Set(readJSON(path.join(ROOT, "data", "blog.json")).map((p) => p.slug));
+
+function rewriteOldSiteLinks(html) {
+  // Only the old hosts (bare redthomes.com, or http://www): canonical and
+  // og:url tags use https://www.redthomes.com on purpose and must stay absolute.
+  return html.replace(/href="(?:https?:\/\/redthomes\.com|http:\/\/www\.redthomes\.com)(\/[^"?#]*)?(\?[^"#]*)?(#[^"]*)?"/g,
+    (m, p = "/", query = "", hash = "") => {
+      // utm_source=chatgpt.com was pasted in from AI answers; it only skews analytics
+      query = query.replace(/[?&]utm_source=chatgpt\.com/, "").replace(/^&/, "?");
+      const key = p.replace(/\/+$/, "").toLowerCase();
+      const slug = key.replace(/^\/blog/, "").slice(1);
+      let to;
+      if (key === "") to = "/";
+      else if (OLD_SITE_PATHS[key]) to = OLD_SITE_PATHS[key];
+      else if (POST_SLUGS.has(slug)) to = `/blog/${slug}`; // "/blog/x/" and old root-level "/x/"
+      else return `href="${p}${query}${hash}"`;
+      return `href="${to}${to.includes("#") ? "" : query + hash}"`;
+    });
 }
 
 function writeFile(outPath, contents) {
