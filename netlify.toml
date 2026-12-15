@@ -1840,3 +1840,13 @@
   from = "/legal/"
   to = "/privacy/"
   status = 301
+
+# GA4 "Not Found" check (Nov 30 2026): old-site Uinta lead-gen page, same as /uinta/.
+[[redirects]]
+  from = "/uinta-lead-gen/"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/uinta-lead-gen"
+  to = "/"
+  status = 301
