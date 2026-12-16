@@ -511,7 +511,8 @@ ${specsBlock(listing)}
       <div class="property-body">
         <h2 style="font-size: 24px; margin-bottom: 16px;">About This ${aboutLabel(listing.propertyType)}</h2>
         <p>${descriptionHtml(listing)}</p>
-        <p style="font-size: 13px; color: var(--grey);">MLS ID: ${escapeHtml(listing.mlsId)} &middot; ${escapeHtml(listing.propertyType)}</p>
+        <p style="font-size: 13px; color: var(--grey);">MLS ID: ${escapeHtml(listing.mlsId)} &middot; ${escapeHtml(listing.propertyType)}</p>${isDenverTownhome(listing) ? `
+        <p style="font-size: 15px;">Comparing homes? See all <a href="/townhomes/" ${LINK}>modern townhomes for sale in Denver</a> from redT, with prices and move-in timing.</p>` : ""}
       </div>
 
 ${mortgageWidget(listing)}
@@ -577,6 +578,12 @@ const TOWNHOME_HOODS = {
   "Sherman Townhomes": { hood: "Rosedale", near: "near Platt Park" },
 };
 
+// True for listings that appear on /townhomes/ (same rule as that collection).
+function isDenverTownhome(l) {
+  const c = COLLECTIONS.find((x) => x.slug === "townhomes");
+  return c.match(l) && DENVER_METRO.has(l.city);
+}
+
 // One row per Denver community with new townhomes listed: neighborhood, how many
 // homes, price range and move-in timing (from listing status, no invented dates).
 function newTownhomesSection(items) {
@@ -618,13 +625,18 @@ const COLLECTIONS = [
   {
     slug: "townhomes",
     match: (l) => l.propertyType === "Townhome" || /townhome/i.test(l.community || ""),
-    title: "Townhomes for Sale in Denver | New Construction | redT Homes",
+    title: "Modern Townhomes for Sale in Denver | New Construction | redT Homes",
     eyebrow: "Townhomes",
-    h1: "Townhomes for sale in Denver.",
+    h1: "Modern townhomes for sale in Denver.",
     heroImage: "/assets/images/2140-s-sherman-street-denver-hero.jpg",
     metaDesc: (items) => items.length > 1
-      ? `${items.length} new townhomes for sale in Denver, ${priceRange(items)}. Move-in ready and pre-construction homes by redT, each with photos and a payment estimate.`
-      : `New townhomes for sale in Denver from redT Homes${items.length ? `, ${priceRange(items)}` : ""}. Move-in ready and pre-construction homes in established neighborhoods.`,
+      ? `${items.length} new, modern townhomes for sale in Denver, ${priceRange(items)}. Move-in ready and pre-construction homes by redT, each with photos and a payment estimate.`
+      : `New, modern townhomes for sale in Denver from redT Homes${items.length ? `, ${priceRange(items)}` : ""}. Move-in ready and pre-construction homes in established neighborhoods.`,
+    modern: {
+      eyebrow: "Modern Design",
+      heading: "Modern townhomes, designed and built in Denver",
+      body: `redT's modern townhomes are designed for the way people live in the city now: open main levels, big windows and natural light, clean, simple finishes, and outdoor space like rooftop decks and balconies where the site allows. Because we're a <a href="/about/" ${LINK}>Denver home builder</a> that handles land, design, construction and sales in-house, the same team that designs each home builds it and walks you through it.`,
+    },
     intro: (items) => {
       // Community → neighborhood, so the copy only names places with homes listed right now.
       const hoods = Object.fromEntries(Object.entries(TOWNHOME_HOODS).map(([c, h]) => [c, `${c} in ${h.hood}${h.near ? `, ${h.near}` : ""}`]));
@@ -650,6 +662,19 @@ const COLLECTIONS = [
       ["Where are redT's townhomes?", items.length && communityList(items)
         ? `Current redT townhomes are in ${communityList(items)}, in established Denver neighborhoods.`
         : "redT builds townhomes in established Denver neighborhoods."],
+      ["Are there townhomes for sale under $700K in Denver?", (() => {
+        const under = items.filter((l) => l.price && l.price < 700000 && l.status !== "Pending");
+        return under.length
+          ? `Yes. ${under.length} of redT's Denver townhomes for sale right now ${under.length === 1 ? "is" : "are"} under $700,000, from ${priceRange(under)}. For more options, see our guide to <a href="/blog/new-construction-homes-denver-under-700k" ${LINK}>new construction homes in Denver under $700K</a>.`
+          : `redT doesn't have a townhome under $700,000 listed right now. See our guide to <a href="/blog/new-construction-homes-denver-under-700k" ${LINK}>new construction homes in Denver under $700K</a>, or ask us about upcoming homes.`;
+      })()],
+      ["What makes a redT townhome modern?", "Open main levels, big windows and natural light, clean, simple finishes, current building systems, and outdoor space like rooftop decks and balconies where the site allows. Each home is designed by the same team that builds it."],
+      ["Can I buy a new townhome in Denver before it's finished?", (() => {
+        const building = items.filter((l) => l.status === "Under Construction").length;
+        return building
+          ? `Yes. ${building} of redT's townhomes ${building === 1 ? "is" : "are"} under construction right now and can be bought before ${building === 1 ? "it's" : "they're"} finished. Ask us for the expected move-in date on any home.`
+          : "Yes. When a redT townhome is under construction, you can buy it before it's finished. Ask us about upcoming homes and expected move-in dates.";
+      })()],
       ["Do townhomes have an HOA?", "Many townhome communities do, and what the HOA covers varies from building to building. Ask for the monthly dues, the budget and a list of what's covered before you buy, and we're happy to walk you through it for any redT home."],
       ["What should I ask a builder before buying a townhome?", `We put together a list: <a href="/blog/questions-to-ask-a-denver-townhome-builder" ${LINK}>11 questions to ask a Denver townhome builder before you buy</a>.`],
     ],
@@ -822,7 +847,15 @@ ${jsonLd}
   </div>
   ${summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : ""}
   ${grid}
-</section>${c.slug === "townhomes" ? `\n\n${newTownhomesSection(items)}` : ""}
+</section>${c.slug === "townhomes" ? `\n\n${newTownhomesSection(items)}` : ""}${c.modern ? `
+
+<section class="section" style="padding-top: 0;">
+  <div class="reveal" style="max-width: 820px;">
+    <p class="eyebrow">${escapeHtml(c.modern.eyebrow)}</p>
+    <h2 style="font-size: clamp(26px, 2.8vw, 36px); margin-bottom: 20px;">${escapeHtml(c.modern.heading)}</h2>
+    <p style="font-size: 16.5px; line-height: 1.8; color: var(--grey);">${c.modern.body}</p>
+  </div>
+</section>` : ""}
 
 <section class="section" style="padding-top: 0;">
   <div class="reveal" style="max-width: 820px;">
