@@ -544,8 +544,8 @@ search for `foot-social` across the repo to find them all.
   added directly since `index.html` is hand-authored, not generated.
 - The `HomeAndConstructionBusiness` schema's `address`/`telephone` were
   initially generic (just "CO, US", no street address or phone). Updated
-  with the real registered business info: redT Homes, LLC, 4260 E. Evans
-  Ave., Denver, CO 80222, main line 303-997-4001.
+  with the real registered business info: redT Homes, LLC, 6000 E. Evans Ave.,
+  Building 1, Suite 110, Denver, CO 80222 (moved 12/16/2026; was 4260 E. Evans Ave.), main line 303-997-4001.
 
 ## Known HubSpot-side inconsistency: Dahlia Street form styling
 
