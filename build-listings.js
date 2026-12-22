@@ -585,6 +585,25 @@ function isDenverTownhome(l) {
   return c.match(l) && DENVER_METRO.has(l.city);
 }
 
+// Heading and summary above the /townhomes/ cards: count, price range, and a
+// priced link to each home by move-in timing. Pending homes are counted apart.
+function townhomesForSaleSummary(items) {
+  const sorted = sortForDisplay(items);
+  const ready = sorted.filter((l) => l.status === "Move-in Ready");
+  const building = sorted.filter((l) => l.status === "Under Construction");
+  const pending = sorted.filter((l) => l.status === "Pending");
+  const active = [...ready, ...building];
+  if (!active.length) return "";
+  const lead = `redT has ${active.length} new ${active.length === 1 ? "townhome" : "townhomes"} for sale in Denver right now, ${active.length === 1 ? "priced at" : "from"} ${escapeHtml(priceRange(active))}${pending.length ? `, plus ${pending.length} under contract` : ""}.`;
+  const row = (label, homes) => homes.length
+    ? `\n    <p style="margin-top: 16px;"><strong style="color: var(--black);">${label}:</strong> ${homes.map((l) => `<a href="/listings/${l.slug}" ${LINK}>${escapeHtml(l.address.replace("Unit# ", "Unit "))}</a> (${l.beds ? `${l.beds} bed, ` : ""}${escapeHtml(formatPrice(l.price))})`).join("; ")}.</p>`
+    : "";
+  return `<div class="reveal" style="max-width: 820px; margin-bottom: 40px; font-size: 16.5px; line-height: 1.8; color: var(--grey);">
+    <h2 style="font-size: clamp(26px, 2.8vw, 36px); margin-bottom: 20px; color: var(--black);">Townhomes for sale in Denver</h2>
+    <p>${lead}</p>${row("Move-in ready", ready)}${row("Under construction", building)}
+  </div>`;
+}
+
 // One row per Denver community with new townhomes listed: neighborhood, how many
 // homes, price range and move-in timing (from listing status, no invented dates).
 function newTownhomesSection(items) {
@@ -846,7 +865,7 @@ ${jsonLd}
   <div class="reveal" style="max-width: 720px; margin-bottom: 48px; font-size: 16.5px; line-height: 1.8; color: var(--grey);">
     ${c.intro(items)}
   </div>
-  ${summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : ""}
+  ${(c.slug === "townhomes" && townhomesForSaleSummary(items)) || (summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : "")}
   ${grid}
 </section>${c.slug === "townhomes" ? `\n\n${newTownhomesSection(items)}` : ""}${c.modern ? `
 
