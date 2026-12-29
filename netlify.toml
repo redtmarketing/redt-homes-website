@@ -1881,3 +1881,13 @@
   from = "/careers/accounts-payable-specialist-residential-real-estate/"
   to = "/careers/"
   status = 301
+
+# Old party wall form addresses -> homepage.
+[[redirects]]
+  from = "/partywall"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/partywallform"
+  to = "/"
+  status = 301
