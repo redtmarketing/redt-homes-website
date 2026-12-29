@@ -277,6 +277,10 @@
   from = "/listings/3928-w-29th-avenue-denver"
   to = "/"
   status = 301
+[[redirects]]
+  from = "/listings/3928-w-29th-avenue-denver.html"
+  to = "/"
+  status = 301
 # Dropped off the active MLS list (2026-12-07) and removed from data/listings.json.
 # Sibling units get old links where one is still listed; the rest go home.
 [[redirects]]
