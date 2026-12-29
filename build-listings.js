@@ -604,6 +604,69 @@ function townhomesForSaleSummary(items) {
   </div>`;
 }
 
+// Per-home highlights for the /paired-homes/ summary, from the listing
+// descriptions. A home without a note still shows, with its specs only.
+const PAIRED_NOTES = {
+  "5542-clay-court-denver": "An end home with windows on three sides and a main-floor office with a door.",
+  "5560-clay-court-denver": "A bedroom and bath on the main level, plus a loft upstairs.",
+};
+const BIRCH_LEAF = "Birch Leaf Duplexes";
+const notPending = (items) => items.filter((l) => l.status !== "Pending");
+const allBirchLeaf = (items) => items.length > 0 && items.every((l) => l.community === BIRCH_LEAF);
+
+// Heading and summary above the /paired-homes/ cards. The Birch Leaf wording
+// only shows while it's true of every home for sale.
+function pairedHomesForSaleSummary(items) {
+  const active = sortForDisplay(notPending(items));
+  const n = active.length;
+  if (!n) return "";
+  const pending = items.length - n;
+  const prices = [...new Set(active.map((l) => l.price).filter(Boolean))].sort((a, b) => a - b);
+  const priceText = !prices.length ? ""
+    : prices.length === 1 ? `, ${n === 1 ? "priced at" : "at"} ${formatPrice(prices[0])}`
+    : n === 2 ? `, at ${formatPrice(prices[0])} and ${formatPrice(prices[1])}`
+    : `, from ${priceRange(active)}`;
+  let text = `redT has ${n} new paired ${n === 1 ? "home" : "homes"} for sale in Denver right now${priceText}${pending ? `, plus ${pending} under contract` : ""}.`;
+  if (allBirchLeaf(active)) {
+    const one = n === 1;
+    const who = one ? "It" : n === 2 ? "Both" : "All";
+    text += ` ${who} ${one ? "is" : "are"} at ${BIRCH_LEAF}, a five-home collection near Regis University, close to shopping, dining, parks, and I-70 and I-76.`;
+    if (active.every((l) => l.status === "Move-in Ready" && String(l.yearBuilt) === "2026" && String(l.garages) === "2")) {
+      text += ` ${who} ${one ? "was" : "were"} built in 2026, ${one ? "is" : "are"} move-in ready, and ${one ? "has" : "have"} a two-car attached garage and no HOA.`;
+    }
+  }
+  const rows = active.map((l) => {
+    const specs = [l.beds && `${l.beds} bedrooms`, l.baths && `${l.baths} baths`, l.sqft && `${l.sqft} sq ft`, l.price && formatPrice(l.price)].filter(Boolean).join(", ");
+    return `\n    <p style="margin-top: 16px;"><strong><a href="/listings/${l.slug}" ${LINK}>${escapeHtml(l.address)}</a>:</strong> ${escapeHtml(specs)}.${PAIRED_NOTES[l.slug] ? ` ${escapeHtml(PAIRED_NOTES[l.slug])}` : ""}</p>`;
+  }).join("");
+  return `<div class="reveal" style="max-width: 820px; margin-bottom: 40px; font-size: 16.5px; line-height: 1.8; color: var(--grey);">
+    <h2 style="font-size: clamp(26px, 2.8vw, 36px); margin-bottom: 20px; color: var(--black);">Paired homes for sale in Denver</h2>
+    <p>${escapeHtml(text)}</p>${rows}
+  </div>`;
+}
+
+// FAQs about the paired homes for sale now. Each one is left out when the
+// current listings no longer support its answer.
+function pairedHomesListingFaqs(items) {
+  const active = notPending(items);
+  const n = active.length;
+  const out = [];
+  if (n && active.every((l) => l.status === "Move-in Ready" && String(l.yearBuilt) === "2026")) {
+    out.push(["Are redT's paired homes new construction?", `Yes. ${n === 1 ? "The home for sale now was" : `${n === 2 ? "Both" : "All"} homes for sale now were`} built in 2026 and ${n === 1 ? "is" : "are"} move-in ready.`]);
+  }
+  const has = (slug) => active.some((l) => l.slug === slug);
+  if (has("5560-clay-court-denver")) {
+    out.push(["Is there a paired home with a bedroom on the main floor?", `Yes. <a href="/listings/5560-clay-court-denver" ${LINK}>5560 Clay Court</a> has a bedroom and a bath on the main level.${has("5542-clay-court-denver") ? ` <a href="/listings/5542-clay-court-denver" ${LINK}>5542 Clay Court</a> has a main-floor office and a powder bath, with all three bedrooms upstairs.` : ""}`]);
+  }
+  if (allBirchLeaf(active)) {
+    if (active.every((l) => String(l.garages) === "2")) {
+      out.push(["Do the homes have a garage?", `Yes. ${n === 1 ? "The home for sale now has" : `${n === 2 ? "Both" : "All"} homes have`} a two-car attached garage.`]);
+    }
+    out.push(["Do redT's paired homes have an HOA?", "There's no HOA at Birch Leaf Duplexes. A party wall agreement covers pond and snow removal, and it should run roughly $100 to $150 a month. Ask us for the current amount and a copy of the agreement before you buy."]);
+  }
+  return out;
+}
+
 // One row per Denver community with new townhomes listed: neighborhood, how many
 // homes, price range and move-in timing (from listing status, no invented dates).
 function newTownhomesSection(items) {
@@ -721,11 +784,21 @@ const COLLECTIONS = [
       ["What is a paired home?", "A paired home is two homes built side by side that share one common wall. It's often called a duplex. Each home has its own entrance and living space."],
       ["What's the difference between a paired home and a townhome?", `A townhome is usually one of several homes in a row, with neighbors on one or both sides. A paired home shares just one wall with one neighbor. <a href="/townhomes/" ${LINK}>See redT townhomes</a>.`],
       ["How much do paired homes cost in Denver?", items.length
-        ? `redT's paired homes for sale right now range from ${priceRange(items)}, depending on size and finishes.`
+        ? (() => {
+          const sizes = items.map((l) => Number(String(l.sqft || "").replace(/,/g, ""))).filter(Boolean);
+          const lo = Math.min(...sizes), hi = Math.max(...sizes);
+          const sizeText = !sizes.length ? "" : `, for ${lo === hi ? lo.toLocaleString("en-US") : `${lo.toLocaleString("en-US")} to ${hi.toLocaleString("en-US")}`} square feet`;
+          const range = priceRange(items);
+          return `redT's paired homes for sale right now ${range.includes(" to ") ? "range from" : "are priced at"} ${range}${sizeText}. Each listing has current pricing and a payment estimate.`;
+        })()
         : "Pricing depends on size, location and finishes. Contact redT for current and upcoming paired homes."],
-      ["Where are redT's paired homes?", items.length && communityList(items)
+      ["Where are redT's paired homes?", allBirchLeaf(items)
+        ? "Current redT paired homes are at Birch Leaf Duplexes on Clay Court in Denver, near Regis University, with easy access to I-70 and I-76."
+        : items.length && communityList(items)
         ? `Current redT paired homes are in ${communityList(items)} in Denver.`
         : "redT builds paired homes in established Denver neighborhoods."],
+      ...pairedHomesListingFaqs(items),
+      ["What is a party wall agreement?", "It's a written agreement between owners who share a wall. It usually spells out who maintains and pays for the shared parts of the property. Terms vary, so read the agreement for any home you're considering."],
       ["What should I ask a builder before buying?", `Start with our list: <a href="/blog/questions-to-ask-a-denver-townhome-builder" ${LINK}>11 questions to ask a Denver builder before you buy</a>. Most apply to paired homes too.`],
     ],
   },
@@ -865,7 +938,7 @@ ${jsonLd}
   <div class="reveal" style="max-width: 720px; margin-bottom: 48px; font-size: 16.5px; line-height: 1.8; color: var(--grey);">
     ${c.intro(items)}
   </div>
-  ${(c.slug === "townhomes" && townhomesForSaleSummary(items)) || (summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : "")}
+  ${(c.slug === "townhomes" && townhomesForSaleSummary(items)) || (c.slug === "paired-homes" && pairedHomesForSaleSummary(items)) || (summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : "")}
   ${grid}
 </section>${c.slug === "townhomes" ? `\n\n${newTownhomesSection(items)}` : ""}${c.modern ? `
 
