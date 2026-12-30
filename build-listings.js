@@ -549,7 +549,7 @@ ${alertBlock(listing)}
 }
 
 // ---------------------------------------------------------------------------
-// Home-type landing pages (/townhomes/, /paired-homes/)
+// Landing pages (/new-homes-denver/, /townhomes/, /paired-homes/)
 // Built from the same listing data, so they stay current on every rebuild.
 // ---------------------------------------------------------------------------
 
@@ -704,7 +704,118 @@ ${rows}
 </section>`;
 }
 
+// Neighborhood wording for /new-homes-denver/. Townhome communities reuse
+// TOWNHOME_HOODS; these are the communities that aren't townhomes.
+const OTHER_HOODS = {
+  "Birch Leaf Duplexes": { hood: "Northwest Denver", near: "near Regis University" },
+  "Mississippi": { hood: "Southeast Denver", near: "minutes from Cherry Creek" },
+  "Observatory Park": { hood: "Observatory Park", near: "" },
+};
+const homeHood = (name) => TOWNHOME_HOODS[name] || OTHER_HOODS[name];
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// Heading and summary above the /new-homes-denver/ cards: count, price range
+// and move-in timing, from listing data.
+function newHomesSummary(items) {
+  const active = notPending(items);
+  if (!active.length) return "";
+  const ready = active.filter((l) => l.status === "Move-in Ready").length;
+  const building = active.filter((l) => l.status === "Under Construction").length;
+  const pending = items.length - active.length;
+  const timing = [ready && `${ready} move-in ready`, building && `${building} under construction`].filter(Boolean).join(" and ");
+  return `<div class="reveal" style="max-width: 820px; margin-bottom: 40px; font-size: 16.5px; line-height: 1.8; color: var(--grey);">
+    <h2 style="font-size: clamp(26px, 2.8vw, 36px); margin-bottom: 20px; color: var(--black);">New construction homes for sale in Denver</h2>
+    <p>redT has ${plural(active.length, "new home", "new homes")} for sale in Denver right now, ${active.length === 1 ? "priced at" : "from"} ${escapeHtml(priceRange(active))}${timing ? `: ${timing}` : ""}${pending ? `, plus ${pending} under contract` : ""}.</p>
+    <p style="margin-top: 16px;">Know what you want? Go straight to <a href="/townhomes/" ${LINK}>townhomes for sale in Denver</a> or <a href="/paired-homes/" ${LINK}>paired homes (duplexes)</a>.</p>
+  </div>`;
+}
+
+// One row per Denver community on /new-homes-denver/, lowest price first.
+function newHomesByNeighborhood(items) {
+  const groups = new Map();
+  for (const l of notPending(sortForDisplay(items))) {
+    if (!homeHood(l.community)) continue;
+    if (!groups.has(l.community)) groups.set(l.community, []);
+    groups.get(l.community).push(l);
+  }
+  if (!groups.size) return "";
+  const low = (homes) => Math.min(...homes.map((l) => l.price));
+  const rows = [...groups].sort((a, b) => low(a[1]) - low(b[1])).map(([name, homes]) => {
+    const h = homeHood(name);
+    const beds = [...new Set(homes.map((l) => Number(l.beds)).filter(Boolean))].sort((a, b) => a - b);
+    const bedText = beds.length ? `, ${beds.length > 1 ? `${beds[0]} to ${beds[beds.length - 1]}` : beds[0]} bedrooms` : "";
+    const statuses = [...new Set(homes.map((l) => l.status))].map((s) => escapeHtml(s.toLowerCase())).join(" and ");
+    const links = homes.map((l) => `<a href="/listings/${l.slug}" ${LINK}>${escapeHtml(l.address.replace("Unit# ", "Unit "))}</a> (${escapeHtml(formatPrice(l.price))})`).join("; ");
+    const heading = name === h.hood ? h.hood : `${h.hood} &middot; ${escapeHtml(name)}`;
+    return `      <div class="service-item"><h3>${heading}</h3><p>${plural(homes.length, "new home", "new homes")}${bedText}, ${statuses}${h.near ? `, ${h.near}` : ""}: ${links}.</p></div>`;
+  }).join("\n");
+  return `<section class="section" style="padding-top: 0;">
+  <div class="reveal" style="max-width: 820px;">
+    <p class="eyebrow">By Neighborhood</p>
+    <h2 style="font-size: clamp(26px, 2.8vw, 36px); margin-bottom: 20px;">Where to find new homes in Denver</h2>
+    <p style="font-size: 16.5px; line-height: 1.8; color: var(--grey); margin-bottom: 40px;">Much of the Denver area's new construction is in large communities at the edge of the metro. redT builds infill homes inside the city, on lots in neighborhoods that are already established. Here's where our new homes are right now.</p>
+    <div class="service-list">
+${rows}
+    </div>
+  </div>
+</section>`;
+}
+
 const COLLECTIONS = [
+  {
+    slug: "new-homes-denver",
+    // Finished or under-construction homes inside Denver (no land or lots).
+    match: (l) => l.city === "Denver" && Number(l.beds) > 0 && l.status !== "Land",
+    title: "New Homes in Denver | New Construction Homes for Sale | redT Homes",
+    eyebrow: "New Homes",
+    h1: "New homes in Denver.",
+    heroImage: "/assets/images/5542-clay-court-denver-hero.jpg",
+    metaDesc: (items) => {
+      const active = notPending(items);
+      const prices = active.map((l) => l.price).filter(Boolean);
+      return prices.length > 1
+        ? `${active.length} new construction homes for sale in Denver from ${formatPrice(Math.min(...prices))}: townhomes, paired homes and single-family homes by local builder redT Homes.`
+        : "New construction homes for sale in Denver: townhomes, paired homes and single-family homes by local builder redT Homes.";
+    },
+    summary: newHomesSummary,
+    section: newHomesByNeighborhood,
+    intro: () => `<p>Looking for a new home in Denver itself, not an hour outside it? redT Homes is a <a href="/about/" ${LINK}>local Denver home builder</a>. We design and build new construction townhomes, paired homes (duplexes) and single-family homes in established city neighborhoods. Every redT home for sale in Denver is on this page, with current pricing, photos and a monthly payment estimate on each listing.</p>`,
+    why: {
+      heading: "Why buy a new construction home in Denver",
+      items: [
+        ["A new start on the big systems", "Roof, furnace, water heater, wiring and plumbing are all new, so your first years are about living in the home, not catching up on repairs."],
+        ["A city location", "Infill homes put you near the parks, restaurants and transit that are already there, instead of waiting for a new community to fill in."],
+        ["Layouts for how people live now", "Open main levels, natural light, and outdoor space like rooftop decks, balconies or a yard where the site allows."],
+        ["One local team", `redT handles land, design, construction and sales in-house, so the people who built the home can answer your questions about it. Here's <a href="/blog/local-vs-national-home-builders-denver" ${LINK}>how local and national builders compare</a>.`],
+      ],
+    },
+    faq: (all) => {
+      const items = notPending(all);
+      const ready = items.filter((l) => l.status === "Move-in Ready");
+      const building = items.filter((l) => l.status === "Under Construction");
+      const under = items.filter((l) => l.price && l.price < 700000);
+      const guide = `<a href="/blog/new-construction-homes-denver-under-700k" ${LINK}>new construction homes in Denver under $700K</a>`;
+      const hoods = [...new Set(items.map((l) => homeHood(l.community)).filter(Boolean).map((h) => h.hood.replace(/^(North|South)(\w+) Denver$/, (m) => m.charAt(0).toLowerCase() + m.slice(1))))];
+      const hoodText = hoods.length > 1 ? `${hoods.slice(0, -1).join(", ")} and ${hoods[hoods.length - 1]}` : hoods[0];
+      return [
+        ["How much does a new construction home cost in Denver?", items.length
+          ? `redT's new homes for sale in Denver right now range from ${priceRange(items)}. Size, location and finishes make the difference, and townhomes are usually the lowest-priced way in. Each listing has current pricing and a payment estimate.`
+          : "Pricing depends on size, location and finishes. Contact redT for current and upcoming homes."],
+        ["Are there new homes in Denver under $700,000?", under.length
+          ? `Yes. ${under.length} of redT's new homes for sale in Denver ${under.length === 1 ? "is" : "are"} under $700,000, from ${priceRange(under)}. See our guide to ${guide}.`
+          : `redT doesn't have a new home under $700,000 listed in Denver right now. See our guide to ${guide}, or ask us about upcoming homes.`],
+        ["Where are new homes being built in Denver?", hoodText
+          ? `redT's current new homes are in ${hoodText}. Inside the city, most new construction is infill: new homes on individual lots in established neighborhoods. Larger new-home communities are mostly toward the edges of the metro.`
+          : "Inside the city, most new construction is infill: new homes on individual lots in established neighborhoods. Larger new-home communities are mostly toward the edges of the metro."],
+        ["Are any new homes in Denver move-in ready?", ready.length
+          ? `Yes. ${ready.length} of redT's Denver homes ${ready.length === 1 ? "is" : "are"} move-in ready now${building.length ? `, and ${building.length} more ${building.length === 1 ? "is" : "are"} under construction` : ""}. You can tour a finished home before you make an offer.`
+          : "redT's Denver homes for sale right now are still under construction. Ask us for the expected move-in date on any home."],
+        ["Is it better to buy new construction or a resale home in Denver?", `New construction gives you new systems, current layouts and less early upkeep. A resale home may offer a larger lot or older character. Our guide to <a href="/blog/should-you-buy-new-construction-or-a-resale-pros-cons-for-denver-buyers" ${LINK}>new construction or resale</a> walks through the pros and cons.`],
+        ["Do I need my own agent to buy a new construction home?", "You aren't required to have one, but you're welcome to bring one. If you do, tell the builder's sales team on your first visit, and ask how agent compensation is handled before you sign anything."],
+        ["Should I get an inspection on a new home?", `Yes, it's a good idea. An independent inspection before closing gives you a list of items for the builder to address. See our <a href="/blog/questions-to-ask-a-denver-townhome-builder" ${LINK}>11 questions to ask a builder before you buy</a>.`],
+      ];
+    },
+  },
   {
     slug: "townhomes",
     match: (l) => l.propertyType === "Townhome" || /townhome/i.test(l.community || ""),
@@ -938,9 +1049,9 @@ ${jsonLd}
   <div class="reveal" style="max-width: 720px; margin-bottom: 48px; font-size: 16.5px; line-height: 1.8; color: var(--grey);">
     ${c.intro(items)}
   </div>
-  ${(c.slug === "townhomes" && townhomesForSaleSummary(items)) || (c.slug === "paired-homes" && pairedHomesForSaleSummary(items)) || (summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : "")}
+  ${(c.summary && c.summary(items)) || (c.slug === "townhomes" && townhomesForSaleSummary(items)) || (c.slug === "paired-homes" && pairedHomesForSaleSummary(items)) || (summary ? `<p class="eyebrow" style="margin-bottom: 24px;">${summary}</p>` : "")}
   ${grid}
-</section>${c.slug === "townhomes" ? `\n\n${newTownhomesSection(items)}` : ""}${c.modern ? `
+</section>${c.section ? `\n\n${c.section(items)}` : ""}${c.slug === "townhomes" ? `\n\n${newTownhomesSection(items)}` : ""}${c.modern ? `
 
 <section class="section" style="padding-top: 0;">
   <div class="reveal" style="max-width: 820px;">
